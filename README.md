@@ -19,7 +19,8 @@
 | `signal.py` | 依規則算出每日 ATR、通道、S、目標倍數與切換事件，輸出 `data/signal.csv`、`data/switches.csv` |
 | `backtest.py` | 回測主程式：通道策略 vs 定期定額（每月投入 1 萬） |
 | `analyze.py` | 彙整回測統計：年化報酬、期末價值、滾動十年、最大回撤、最差年度 |
-| `track_check.py` | 檢查指定日期的訊號狀態與觸發價 |
+| `track_check.py` | 比對合成部位與實際 0050／00631L 股價的追蹤誤差，輸出 `data/tracking_check.json` |
+| `REPORT.md` | 獨立驗證報告：逐項核對、方法、風險 |
 
 ## 使用方式
 
