@@ -21,7 +21,7 @@ import os
 import numpy as np
 import pandas as pd
 
-BASE = os.path.expanduser("~/workspace/backtest/taiex-channel")
+BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, "data")
 
 

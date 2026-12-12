@@ -13,11 +13,11 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.expanduser("~/workspace/backtest/taiex-channel"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from backtest import (build_price_series, build_tr_series, irr_monthly,
                       load_all, max_drawdown, run_simulation)
 
-BASE = os.path.expanduser("~/workspace/backtest/taiex-channel")
+BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, "data")
 
 
@@ -83,12 +83,12 @@ def main():
     one = np.full(len(dates), 1.0)          # 定期定額 1.0 倍
     fixed118 = np.full(len(dates), 1.18)    # 固定 1.18 倍
     periods = {
-        "2006-2015": ("2006-01-03", "2015-12-31", 120),
-        "2016-2026": ("2016-01-04", "2026-12-11", 132),
+        "2006-2015": ((2006, 1), (2015, 12), 120),
+        "2016-2026": ((2016, 1), (2026, 12), 132),
     }
-    for name, (s, e, nm) in periods.items():
-        si = int(np.where(di == pd.Timestamp(s))[0][0])
-        ei = int(np.where(di == pd.Timestamp(e))[0][0])
+    for name, ((sy, sm), (ey, em), nm) in periods.items():
+        si = idx_of(dates, sy, sm, first=True)
+        ei = idx_of(dates, ey, em, first=False)
         out = {}
         for label, tgt in (("strategy", tgt_eff), ("dca", one), ("fixed118", fixed118)):
             vals, levs, cost = run_simulation(dates, p1, p2, rc, tgt, si, ei)
@@ -105,17 +105,17 @@ def main():
               f"fixed1.18 final={out['fixed118']['final']:,.0f} irr={out['fixed118']['irr_ann']*100:.1f}%")
 
     # ---------------------------------------------------------- 連續帳戶（年度分析）
-    si = int(np.where(di == pd.Timestamp("2006-01-03"))[0][0])
+    si = idx_of(dates, 2006, 1, first=True)
     ei = len(dates) - 1
-    vals_s, _, _ = run_simulation(dates, p1, p2, rc, tgt_eff, si, ei)
-    vals_d, _, _ = run_simulation(dates, p1, p2, rc, one, si, ei)
+    vals_s_cont, _, _ = run_simulation(dates, p1, p2, rc, tgt_eff, si, ei)
+    vals_d_cont, _, _ = run_simulation(dates, p1, p2, rc, one, si, ei)
     tr_close = tr_df["tr_close"].to_numpy(dtype=float)
     annual = {}
     for y in range(2007, 2027):
         e_y = idx_of(dates, y, 12, first=False)
         s_y = idx_of(dates, y - 1, 12, first=False)
         contrib = 120000.0
-        for label, vals in (("strategy", vals_s), ("dca", vals_d)):
+        for label, vals in (("strategy", vals_s_cont), ("dca", vals_d_cont)):
             a = (vals[e_y - si] - vals[s_y - si] - contrib) / vals[s_y - si]
             b = vals[e_y - si] / (vals[s_y - si] + contrib) - 1
             annual.setdefault(y, {})[label] = {"defA": float(a), "defB": float(b)}
@@ -202,6 +202,130 @@ def main():
         "dd_median_strategy": float(roll5["dd_s"].median()),
         "dd_median_fixed118": float(roll5["dd_f"].median()),
     }
+
+    # ---- 額外定義：連續帳戶切片的回撤、時間加權年報酬、滾動 12 個月 ----
+    # 注意：滾動視窗迴圈已覆寫 si/ei，這裡重新取連續帳戶的起始索引。
+    si_cont = idx_of(dates, 2006, 1, first=True)
+    # (a) 連續帳戶（2006 起不間斷投入）在每個十年窗口內的帳戶價值最大回撤
+    dd_slice = {"strategy": [], "dca": []}
+    for (y, m) in starts:
+        si2 = idx_of(dates, y, m, first=True)
+        ey, em = y, m + 119
+        while em > 12:
+            ey, em = ey + 1, em - 12
+        ei2 = idx_of(dates, ey, em, first=False)
+        dd_slice["strategy"].append(max_drawdown(vals_s_cont[si2 - si_cont:ei2 - si_cont + 1]))
+        dd_slice["dca"].append(max_drawdown(vals_d_cont[si2 - si_cont:ei2 - si_cont + 1]))
+    results["rolling10y_continuous_slice_dd"] = {
+        "dd_median_strategy": float(np.median(dd_slice["strategy"])),
+        "dd_worst_strategy": float(np.min(dd_slice["strategy"])),
+        "dd_median_dca": float(np.median(dd_slice["dca"])),
+        "dd_worst_dca": float(np.min(dd_slice["dca"])),
+    }
+    # (b) 時間加權年報酬：以每日帳戶報酬複利（排除投入金流影響）
+    di_full = pd.DatetimeIndex(dates)
+    months_full = di_full.to_period("M")
+    first_full = np.concatenate([[True], months_full[1:] != months_full[:-1]])
+    contrib_day = np.where(first_full, 10000.0, 0.0)
+    tw_annual = {}
+    for label, vals in (("strategy", vals_s_cont), ("dca", vals_d_cont)):
+        # vals 對應全球索引 si_cont..ei；先補齊 2006-01-03 之前為 0
+        vfull = np.concatenate([np.zeros(si_cont), vals])
+        rport = np.zeros(len(vfull))
+        rport[1:] = (vfull[1:] - vfull[:-1] - contrib_day[1:]) / np.where(vfull[:-1] > 0, vfull[:-1], np.nan)
+        rport[0] = 0.0
+        for y in range(2007, 2027):
+            m = (di_full.year == y)
+            tw_annual.setdefault(y, {})[label] = float(np.prod(1 + rport[m][~np.isnan(rport[m])]) - 1)
+    results["tw_annual"] = tw_annual
+    worst_tw_s = min(((y, v["strategy"]) for y, v in tw_annual.items()), key=lambda kv: kv[1])
+    worst_tw_d = min(((y, v["dca"]) for y, v in tw_annual.items()), key=lambda kv: kv[1])
+    results["worst_year_tw"] = {
+        "strategy": [worst_tw_s[0], worst_tw_s[1]],
+        "dca": [worst_tw_d[0], worst_tw_d[1]],
+    }
+    # (c) 帳戶價值滾動 12 個月報酬最差（連續帳戶）
+    worst12 = {}
+    for label, vals in (("strategy", vals_s_cont), ("dca", vals_d_cont)):
+        vfull = np.concatenate([np.zeros(si_cont), vals])
+        r12 = vfull[252:] / vfull[:-252] - 1
+        worst12[label] = float(np.nanmin(r12))
+    results["worst_12m_value_return"] = worst12
+
+    # ---- 假設檢驗：整筆投入（時間加權）的回撤與年報酬 ----
+    # 筆記的最大回撤與最差年度數字，比「每月投入帳戶」的量測大得多，
+    # 懷疑是按整筆投入（不含後續投入的現金流緩衝）計算。另行驗證。
+    from backtest import weights as _w
+    r_tr = np.concatenate([[0.0], tr_close[1:] / tr_close[:-1] - 1.0])
+    eff = tgt_eff
+    mask = (di >= "2006-01-01")
+    r_price = np.concatenate([[0.0], tr_df["price_close"].to_numpy(dtype=float)[1:]
+                              / tr_df["price_close"].to_numpy(dtype=float)[:-1] - 1.0])
+    r1p = r_price - 0.002 / 252
+    r2p = 2.0 * r_price - 0.01 / 252 - 0.0116 / 252
+    # 策略每日時間加權報酬（按生效目標權重；報酬指數基礎與價格指數基礎各一版）
+    strat_r_tr = np.zeros(len(dates))
+    strat_r_pr = np.zeros(len(dates))
+    for i, t in enumerate(tgt_eff):
+        t = float(t)
+        if np.isnan(t):
+            t = 0.5  # 通道尚未建立的初期（2005 年），保守以 0.5 倍計
+        w1, w2 = _w(t)
+        wc = 1 - w1 - w2
+        strat_r_tr[i] = w1 * (r_tr[i] - 0.002 / 252) + w2 * (2 * r_tr[i] - 0.01 / 252 - 0.0116 / 252) + wc * (0.01 / 252)
+        strat_r_pr[i] = w1 * r1p[i] + w2 * r2p[i] + wc * (0.01 / 252)
+    dca_r_tr = r_tr - 0.002 / 252
+    dca_r_pr = r1p
+
+    def lump_dd(ret, si2, ei2):
+        v = np.cumprod(1 + ret[si2:ei2 + 1])
+        peak = np.maximum.accumulate(v)
+        return float((v / peak - 1).min())
+
+    dd_lump = {"strategy": [], "dca": []}
+    for (y, m) in starts:
+        si2 = idx_of(dates, y, m, first=True)
+        ey, em = y, m + 119
+        while em > 12:
+            ey, em = ey + 1, em - 12
+        ei2 = idx_of(dates, ey, em, first=False)
+        dd_lump["strategy"].append(lump_dd(strat_r_tr, si2, ei2))
+        dd_lump["dca"].append(lump_dd(dca_r_tr, si2, ei2))
+    results["rolling10y_lumpsum_dd"] = {
+        "dd_median_strategy": float(np.median(dd_lump["strategy"])),
+        "dd_worst_strategy": float(np.min(dd_lump["strategy"])),
+        "dd_median_dca": float(np.median(dd_lump["dca"])),
+        "dd_worst_dca": float(np.min(dd_lump["dca"])),
+    }
+    # 時間加權曆年報酬（價格指數基礎）
+    tw_pr = {}
+    for y in range(2007, 2027):
+        msk = (di.year == y)
+        tw_pr[y] = {
+            "strategy": float(np.prod(1 + strat_r_pr[msk]) - 1),
+            "dca": float(np.prod(1 + dca_r_pr[msk]) - 1),
+        }
+    results["tw_annual_price_basis"] = tw_pr
+    wst_pr_s = min(((y, v["strategy"]) for y, v in tw_pr.items()), key=lambda kv: kv[1])
+    wst_pr_d = min(((y, v["dca"]) for y, v in tw_pr.items()), key=lambda kv: kv[1])
+    results["worst_year_tw_price_basis"] = {"strategy": [wst_pr_s[0], wst_pr_s[1]],
+                                            "dca": [wst_pr_d[0], wst_pr_d[1]]}
+    # 滾動 12 個月時間加權報酬最差
+    def worst_roll12(ret):
+        v = np.cumprod(1 + ret)
+        r12 = v[252:] / v[:-252] - 1
+        return float(np.nanmin(r12))
+    results["worst_12m_tw"] = {
+        "strategy": worst_roll12(strat_r_tr),
+        "dca": worst_roll12(dca_r_tr),
+    }
+    # 偏多／偏空期間指數年化報酬，分段（2006-2015、2016-2026）
+    for (y0, y1) in ((2006, 2015), (2016, 2026)):
+        for lev in (1.5, 0.5):
+            sel = mask & (eff == lev) & (di.year >= y0) & (di.year <= y1)
+            cum = float(np.prod(1 + r_tr[sel]))
+            nd = int(sel.sum())
+            results[f"index_ann_{y0}_{y1}_when_{lev}"] = cum ** (252.0 / nd) - 1 if nd else float("nan")
 
     # ---------------------------------------------------------- 偏多／偏空期間指數報酬
     r_tr = np.concatenate([[0.0], tr_close[1:] / tr_close[:-1] - 1.0])

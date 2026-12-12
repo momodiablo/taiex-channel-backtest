@@ -32,7 +32,7 @@ python3 backtest.py     # 跑回測
 python3 analyze.py      # 印統計結果
 ```
 
-注意：各程式開頭的 `BASE` 目前寫死為 `~/workspace/backtest/taiex-channel`。clone 到其他位置時，請把 `BASE` 改成你的路徑（之後會改成以程式所在目錄為準）。
+注意：各程式以自己所在目錄為準找 `data/`，clone 到任何位置都能直接跑，不用改路徑。
 
 ## 資料來源與限制
 

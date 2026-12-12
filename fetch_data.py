@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 
-BASE = os.path.expanduser("~/workspace/backtest/taiex-channel/data")
+BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 os.makedirs(BASE, exist_ok=True)
 
 # ---------------------------------------------------------------- Yahoo ^TWII
