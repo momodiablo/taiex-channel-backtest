@@ -1,0 +1,1224 @@
+{
+  "method": {
+    "atr_slippage": "slip(E) = c * ATR(E-1)，ATR 為 signal.csv 對數 ATR，執行前一日收盤已知，絕不用執行日當天 ATR",
+    "atr_mean_2006_2026": 0.013751600632346705,
+    "atr_median_2006_2026": 0.0119201586537063,
+    "atr_max_2006_2026": 0.0565929445094714,
+    "coeff": {
+      "c5": 0.036359403779069405,
+      "c10": 0.07271880755813881,
+      "c20": 0.14543761511627762
+    },
+    "appendix": "slip(E) = 0.0005 + c5 * ATR(E-1)",
+    "execution_lag": "lag1 = T+1 收盤成交（現行），lag2 = T+2 收盤成交；訊號判定不變，每月投入現金仍在每月第一個交易日入帳，當日收盤按當日已生效目標投資",
+    "note": "先前 stress_tests.py 用執行日當天 ATR，本程式已修正為前一日 ATR，該版數字見 STRESS_TESTS.md，僅供參考，不採為結論"
+  },
+  "scenarios": {
+    "base_lag1_fixed0": {
+      "description": "現行 T+1，固定 0 bps",
+      "2006-2015": {
+        "irr_ann": 0.07758537446812852,
+        "final": 1789980.1205418801,
+        "maxdd_account": -0.29007884264261274,
+        "maxdd_time_weighted": -0.5026776217201484,
+        "cost_fee_tax": 26461.471481214037,
+        "cost_slippage": 0.0,
+        "cost_total": 26461.471481214037,
+        "rebalance_events": 149,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 119,
+        "rebalance_drift_driven": 0,
+        "total_notional": 14055249.79503146,
+        "slip_realized_mean_bps": 0.0,
+        "slip_realized_median_bps": 0.0,
+        "slip_realized_max_bps": 0.0,
+        "slip_realized_value_weighted_bps": 0.0,
+        "slip_switch_days_mean_bps": 0.0,
+        "slip_other_days_mean_bps": 0.0,
+        "dca_irr_ann": 0.051522609032903954,
+        "dca_final": 1562215.120248344
+      },
+      "2016-2026": {
+        "irr_ann": 0.28301289310598543,
+        "final": 7058421.719257133,
+        "maxdd_account": -0.2904167295911485,
+        "maxdd_time_weighted": -0.2912613716378891,
+        "cost_fee_tax": 46910.340169832634,
+        "cost_slippage": 0.0,
+        "cost_total": 46910.340169832634,
+        "rebalance_events": 156,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 131,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23734153.996325407,
+        "slip_realized_mean_bps": 0.0,
+        "slip_realized_median_bps": 0.0,
+        "slip_realized_max_bps": 0.0,
+        "slip_realized_value_weighted_bps": 0.0,
+        "slip_switch_days_mean_bps": 0.0,
+        "slip_other_days_mean_bps": 0.0,
+        "dca_irr_ann": 0.20051120426855107,
+        "dca_final": 4277593.337168102
+      }
+    },
+    "base_lag1_fixed5": {
+      "description": "現行 T+1，固定 5 bps（基準）",
+      "2006-2015": {
+        "irr_ann": 0.07665545688489583,
+        "final": 1781262.2862419153,
+        "maxdd_account": -0.29014467265076127,
+        "maxdd_time_weighted": -0.5031223471553721,
+        "cost_fee_tax": 26367.89358878852,
+        "cost_slippage": 7003.027701852464,
+        "cost_total": 33370.92129064098,
+        "rebalance_events": 149,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 119,
+        "rebalance_drift_driven": 0,
+        "total_notional": 14006055.403704928,
+        "slip_realized_mean_bps": 5.000000000000001,
+        "slip_realized_median_bps": 5.0,
+        "slip_realized_max_bps": 5.0,
+        "slip_realized_value_weighted_bps": 5.0,
+        "slip_switch_days_mean_bps": 5.000000000000001,
+        "slip_other_days_mean_bps": 5.000000000000003,
+        "dca_irr_ann": 0.05142631195707992,
+        "dca_final": 1561434.4030468205
+      },
+      "2016-2026": {
+        "irr_ann": 0.282184561482939,
+        "final": 7023023.982039694,
+        "maxdd_account": -0.29061643947482685,
+        "maxdd_time_weighted": -0.29146489207583326,
+        "cost_fee_tax": 46716.07248715794,
+        "cost_slippage": 11819.677197360785,
+        "cost_total": 58535.74968451872,
+        "rebalance_events": 156,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 131,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23639354.39472158,
+        "slip_realized_mean_bps": 5.000000000000001,
+        "slip_realized_median_bps": 5.0,
+        "slip_realized_max_bps": 5.0,
+        "slip_realized_value_weighted_bps": 4.999999999999998,
+        "slip_switch_days_mean_bps": 5.0,
+        "slip_other_days_mean_bps": 5.0,
+        "dca_irr_ann": 0.20042866978867657,
+        "dca_final": 4275455.609363418
+      }
+    },
+    "base_lag1_fixed10": {
+      "description": "現行 T+1，固定 10 bps",
+      "2006-2015": {
+        "irr_ann": 0.07572679463742316,
+        "final": 1772601.8382593142,
+        "maxdd_account": -0.29021041010188564,
+        "maxdd_time_weighted": -0.503566734065305,
+        "cost_fee_tax": 26274.79834132131,
+        "cost_slippage": 13957.118614852618,
+        "cost_total": 40231.916956173925,
+        "rebalance_events": 149,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 119,
+        "rebalance_drift_driven": 0,
+        "total_notional": 13957118.614852617,
+        "slip_realized_mean_bps": 10.000000000000002,
+        "slip_realized_median_bps": 10.0,
+        "slip_realized_max_bps": 10.0,
+        "slip_realized_value_weighted_bps": 10.0,
+        "slip_switch_days_mean_bps": 10.000000000000002,
+        "slip_other_days_mean_bps": 10.000000000000005,
+        "dca_irr_ann": 0.051330058518692656,
+        "dca_final": 1560654.4657825613
+      },
+      "2016-2026": {
+        "irr_ann": 0.2813574636654228,
+        "final": 6987854.388298849,
+        "maxdd_account": -0.2908161133283351,
+        "maxdd_time_weighted": -0.2916683875513968,
+        "cost_fee_tax": 46522.90629270776,
+        "cost_slippage": 23545.088297558355,
+        "cost_total": 70067.99459026611,
+        "rebalance_events": 156,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 131,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23545088.297558352,
+        "slip_realized_mean_bps": 10.000000000000002,
+        "slip_realized_median_bps": 10.0,
+        "slip_realized_max_bps": 10.0,
+        "slip_realized_value_weighted_bps": 10.000000000000002,
+        "slip_switch_days_mean_bps": 10.0,
+        "slip_other_days_mean_bps": 10.0,
+        "dca_irr_ann": 0.200346175716837,
+        "dca_final": 4273320.017150949
+      }
+    },
+    "atr5_lag1": {
+      "description": "T+1，ATR 連動平均約 5 bps",
+      "2006-2015": {
+        "irr_ann": 0.07671456857430359,
+        "final": 1781815.0863070143,
+        "maxdd_account": -0.2902521888194737,
+        "maxdd_time_weighted": -0.5033507577954748,
+        "cost_fee_tax": 26363.13545834248,
+        "cost_slippage": 6253.787134062092,
+        "cost_total": 32616.92259240457,
+        "rebalance_events": 149,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 119,
+        "rebalance_drift_driven": 0,
+        "total_notional": 14003608.216595285,
+        "slip_realized_mean_bps": 5.153326108549455,
+        "slip_realized_median_bps": 4.4794693855980965,
+        "slip_realized_max_bps": 15.50529052932358,
+        "slip_realized_value_weighted_bps": 4.465839830230971,
+        "slip_switch_days_mean_bps": 4.836230054525751,
+        "slip_other_days_mean_bps": 5.233266290236101,
+        "dca_irr_ann": 0.05141488798122551,
+        "dca_final": 1561341.8128081397
+      },
+      "2016-2026": {
+        "irr_ann": 0.2822297027620877,
+        "final": 7024948.50239195,
+        "maxdd_account": -0.29085338431993446,
+        "maxdd_time_weighted": -0.2917010640138721,
+        "cost_fee_tax": 46739.601222039375,
+        "cost_slippage": 14258.007673234526,
+        "cost_total": 60997.6088952739,
+        "rebalance_events": 156,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 131,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23653535.84841773,
+        "slip_realized_mean_bps": 4.6061154317616415,
+        "slip_realized_median_bps": 4.139895754718873,
+        "slip_realized_max_bps": 18.023252880201824,
+        "slip_realized_value_weighted_bps": 6.027854678728,
+        "slip_switch_days_mean_bps": 4.3203238080357265,
+        "slip_other_days_mean_bps": 4.660655817968876,
+        "dca_irr_ann": 0.2004417831130454,
+        "dca_final": 4275795.185101602
+      }
+    },
+    "atr10_lag1": {
+      "description": "T+1，ATR 連動平均約 10 bps",
+      "2006-2015": {
+        "irr_ann": 0.07584521681475076,
+        "final": 1773703.682933493,
+        "maxdd_account": -0.2904253514012508,
+        "maxdd_time_weighted": -0.5040231550118661,
+        "cost_fee_tax": 26265.33461018341,
+        "cost_slippage": 12463.805714085282,
+        "cost_total": 38729.140324268694,
+        "rebalance_events": 149,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 119,
+        "rebalance_drift_driven": 0,
+        "total_notional": 13952251.221673103,
+        "slip_realized_mean_bps": 10.30665221709891,
+        "slip_realized_median_bps": 8.958938771196193,
+        "slip_realized_max_bps": 31.01058105864716,
+        "slip_realized_value_weighted_bps": 8.933186133234395,
+        "slip_switch_days_mean_bps": 9.672460109051501,
+        "slip_other_days_mean_bps": 10.466532580472203,
+        "dca_irr_ann": 0.05130725072305764,
+        "dca_final": 1560469.7176588567
+      },
+      "2016-2026": {
+        "irr_ann": 0.28144747703431117,
+        "final": 6991673.433271671,
+        "maxdd_account": -0.2912899682174783,
+        "maxdd_time_weighted": -0.2921406920964852,
+        "cost_fee_tax": 46569.68871265331,
+        "cost_slippage": 28405.10631182551,
+        "cost_total": 74974.79502447882,
+        "rebalance_events": 156,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 131,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23573303.895486053,
+        "slip_realized_mean_bps": 9.212230863523283,
+        "slip_realized_median_bps": 8.279791509437747,
+        "slip_realized_max_bps": 36.04650576040365,
+        "slip_realized_value_weighted_bps": 12.049692498667817,
+        "slip_switch_days_mean_bps": 8.640647616071453,
+        "slip_other_days_mean_bps": 9.321311635937752,
+        "dca_irr_ann": 0.20037240443858395,
+        "dca_final": 4273998.903731251
+      }
+    },
+    "atr20_lag1": {
+      "description": "T+1，ATR 連動平均約 20 bps",
+      "2006-2015": {
+        "irr_ann": 0.07411086539958389,
+        "final": 1757640.1156287482,
+        "maxdd_account": -0.2907711276161675,
+        "maxdd_time_weighted": -0.5053657307284127,
+        "cost_fee_tax": 26071.324258517274,
+        "cost_slippage": 24753.934562402777,
+        "cost_total": 50825.25882092005,
+        "rebalance_events": 149,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 119,
+        "rebalance_drift_driven": 0,
+        "total_notional": 13850383.346166752,
+        "slip_realized_mean_bps": 20.61330443419782,
+        "slip_realized_median_bps": 17.917877542392386,
+        "slip_realized_max_bps": 62.02116211729432,
+        "slip_realized_value_weighted_bps": 17.872382260996194,
+        "slip_switch_days_mean_bps": 19.344920218103002,
+        "slip_other_days_mean_bps": 20.933065160944405,
+        "dca_irr_ann": 0.051092226829183796,
+        "dca_final": 1558729.1518542971
+      },
+      "2016-2026": {
+        "irr_ann": 0.2798853551712104,
+        "final": 6925688.945083303,
+        "maxdd_account": -0.292162923267524,
+        "maxdd_time_weighted": -0.2930197559157455,
+        "cost_fee_tax": 46237.336903452284,
+        "cost_slippage": 56384.91355090242,
+        "cost_total": 102622.25045435471,
+        "rebalance_events": 156,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 131,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23416597.770024844,
+        "slip_realized_mean_bps": 18.424461727046566,
+        "slip_realized_median_bps": 16.559583018875493,
+        "slip_realized_max_bps": 72.0930115208073,
+        "slip_realized_value_weighted_bps": 24.079037486427556,
+        "slip_switch_days_mean_bps": 17.281295232142906,
+        "slip_other_days_mean_bps": 18.642623271875504,
+        "dca_irr_ann": 0.20023377418134958,
+        "dca_final": 4270411.93707847
+      }
+    },
+    "fixed5_plus_atr5_lag1": {
+      "description": "T+1，附錄：固定 5 bps ＋ ATR 比例（平均約 10 bps）",
+      "2006-2015": {
+        "irr_ann": 0.07578598025429217,
+        "final": 1773152.4313770444,
+        "maxdd_account": -0.2903178880641345,
+        "maxdd_time_weighted": -0.5037949893929811,
+        "cost_fee_tax": 26270.061142813414,
+        "cost_slippage": 13210.648920122378,
+        "cost_total": 39480.71006293579,
+        "rebalance_events": 149,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 119,
+        "rebalance_drift_driven": 0,
+        "total_notional": 13954682.00526505,
+        "slip_realized_mean_bps": 10.153326108549455,
+        "slip_realized_median_bps": 9.479469385598097,
+        "slip_realized_max_bps": 20.505290529323577,
+        "slip_realized_value_weighted_bps": 9.466821899014287,
+        "slip_switch_days_mean_bps": 9.83623005452575,
+        "slip_other_days_mean_bps": 10.233266290236102,
+        "dca_irr_ann": 0.05131863971070638,
+        "dca_final": 1560561.9679566356
+      },
+      "2016-2026": {
+        "irr_ann": 0.28140239923983046,
+        "final": 6989760.635392485,
+        "maxdd_account": -0.2910530453575876,
+        "maxdd_time_weighted": -0.29190454432621427,
+        "cost_fee_tax": 46546.283905624616,
+        "cost_slippage": 25975.634203132646,
+        "cost_total": 72521.91810875727,
+        "rebalance_events": 156,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 131,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23559186.33315219,
+        "slip_realized_mean_bps": 9.60611543176164,
+        "slip_realized_median_bps": 9.139895754718873,
+        "slip_realized_max_bps": 23.023252880201824,
+        "slip_realized_value_weighted_bps": 11.025692413909923,
+        "slip_switch_days_mean_bps": 9.320323808035727,
+        "slip_other_days_mean_bps": 9.660655817968877,
+        "dca_irr_ann": 0.20035928261902947,
+        "dca_final": 4273659.253633964
+      }
+    },
+    "lag2_fixed0": {
+      "description": "T+2，固定 0 bps（隔離 lag 效應）",
+      "2006-2015": {
+        "irr_ann": 0.07960843184712219,
+        "final": 1809104.99067755,
+        "maxdd_account": -0.3069358038524327,
+        "maxdd_time_weighted": -0.4848293014408286,
+        "cost_fee_tax": 26711.167425608088,
+        "cost_slippage": 0.0,
+        "cost_total": 26711.167425608088,
+        "rebalance_events": 150,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 120,
+        "rebalance_drift_driven": 0,
+        "total_notional": 14184942.228202956,
+        "slip_realized_mean_bps": 0.0,
+        "slip_realized_median_bps": 0.0,
+        "slip_realized_max_bps": 0.0,
+        "slip_realized_value_weighted_bps": 0.0,
+        "slip_switch_days_mean_bps": 0.0,
+        "slip_other_days_mean_bps": 0.0,
+        "dca_irr_ann": 0.051522609032903954,
+        "dca_final": 1562215.120248344
+      },
+      "2016-2026": {
+        "irr_ann": 0.2836403636977778,
+        "final": 7085353.44149073,
+        "maxdd_account": -0.28959844886945285,
+        "maxdd_time_weighted": -0.29046145220472475,
+        "cost_fee_tax": 46787.67917451291,
+        "cost_slippage": 0.0,
+        "cost_total": 46787.67917451291,
+        "rebalance_events": 155,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 130,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23666688.402844287,
+        "slip_realized_mean_bps": 0.0,
+        "slip_realized_median_bps": 0.0,
+        "slip_realized_max_bps": 0.0,
+        "slip_realized_value_weighted_bps": 0.0,
+        "slip_switch_days_mean_bps": 0.0,
+        "slip_other_days_mean_bps": 0.0,
+        "dca_irr_ann": 0.20051120426855107,
+        "dca_final": 4277593.337168102
+      }
+    },
+    "lag2_fixed5": {
+      "description": "T+2，固定 5 bps",
+      "2006-2015": {
+        "irr_ann": 0.07867629193731851,
+        "final": 1800265.88553254,
+        "maxdd_account": -0.30700014606009873,
+        "maxdd_time_weighted": -0.48528628727284395,
+        "cost_fee_tax": 26616.130288517994,
+        "cost_slippage": 7067.49503781193,
+        "cost_total": 33683.62532632992,
+        "rebalance_events": 150,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 120,
+        "rebalance_drift_driven": 0,
+        "total_notional": 14134990.075623862,
+        "slip_realized_mean_bps": 5.000000000000001,
+        "slip_realized_median_bps": 5.0,
+        "slip_realized_max_bps": 5.0,
+        "slip_realized_value_weighted_bps": 4.999999999999999,
+        "slip_switch_days_mean_bps": 5.000000000000001,
+        "slip_other_days_mean_bps": 5.000000000000003,
+        "dca_irr_ann": 0.05142631195707992,
+        "dca_final": 1561434.4030468205
+      },
+      "2016-2026": {
+        "irr_ann": 0.2828116005965038,
+        "final": 7049803.515444323,
+        "maxdd_account": -0.2896077076218597,
+        "maxdd_time_weighted": -0.29047483306639144,
+        "cost_fee_tax": 46595.663136078634,
+        "cost_slippage": 11786.544540912735,
+        "cost_total": 58382.20767699137,
+        "rebalance_events": 155,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 130,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23573089.08182546,
+        "slip_realized_mean_bps": 5.000000000000001,
+        "slip_realized_median_bps": 5.0,
+        "slip_realized_max_bps": 5.0,
+        "slip_realized_value_weighted_bps": 5.000000000000003,
+        "slip_switch_days_mean_bps": 5.0,
+        "slip_other_days_mean_bps": 5.0,
+        "dca_irr_ann": 0.20042866978867657,
+        "dca_final": 4275455.609363418
+      }
+    },
+    "lag2_atr10": {
+      "description": "T+2，ATR 連動平均約 10 bps",
+      "2006-2015": {
+        "irr_ann": 0.07785730746766051,
+        "final": 1792538.1221822102,
+        "maxdd_account": -0.30727134987862514,
+        "maxdd_time_weighted": -0.4862299506819969,
+        "cost_fee_tax": 26510.600236655955,
+        "cost_slippage": 12634.362687182473,
+        "cost_total": 39144.96292383843,
+        "rebalance_events": 150,
+        "rebalance_switch_driven": 30,
+        "rebalance_monthly": 120,
+        "rebalance_drift_driven": 0,
+        "total_notional": 14079880.638352592,
+        "slip_realized_mean_bps": 10.31333061258983,
+        "slip_realized_median_bps": 9.000204965728464,
+        "slip_realized_max_bps": 31.01058105864716,
+        "slip_realized_value_weighted_bps": 8.973345024507786,
+        "slip_switch_days_mean_bps": 9.731607585649558,
+        "slip_other_days_mean_bps": 10.458761369324897,
+        "dca_irr_ann": 0.05130725072305764,
+        "dca_final": 1560469.7176588567
+      },
+      "2016-2026": {
+        "irr_ann": 0.2820338663087396,
+        "final": 7016603.134134645,
+        "maxdd_account": -0.2896323904150835,
+        "maxdd_time_weighted": -0.2905026988338324,
+        "cost_fee_tax": 46445.9726379903,
+        "cost_slippage": 29666.19381600441,
+        "cost_total": 76112.16645399471,
+        "rebalance_events": 155,
+        "rebalance_switch_driven": 25,
+        "rebalance_monthly": 130,
+        "rebalance_drift_driven": 0,
+        "total_notional": 23506880.2485257,
+        "slip_realized_mean_bps": 9.251274854791586,
+        "slip_realized_median_bps": 8.283132681815886,
+        "slip_realized_max_bps": 36.04650576040365,
+        "slip_realized_value_weighted_bps": 12.620217358645457,
+        "slip_switch_days_mean_bps": 8.841048268671923,
+        "slip_other_days_mean_bps": 9.330164582891522,
+        "dca_irr_ann": 0.20037240443858395,
+        "dca_final": 4273998.903731251
+      }
+    }
+  },
+  "annual_lag_comparison": {
+    "2006": {
+      "lag1_tw_return": NaN,
+      "lag2_tw_return": NaN,
+      "diff_pp": NaN,
+      "index_tr_return": 0.2444095390869787
+    },
+    "2007": {
+      "lag1_tw_return": -0.015152093335920824,
+      "lag2_tw_return": 0.02291421786323178,
+      "diff_pp": 3.8066311199152603,
+      "index_tr_return": 0.12496380428938503
+    },
+    "2008": {
+      "lag1_tw_return": -0.29205545083835416,
+      "lag2_tw_return": -0.2846472557100823,
+      "diff_pp": 0.7408195128271844,
+      "index_tr_return": -0.4306878443594593
+    },
+    "2009": {
+      "lag1_tw_return": 1.4298131408986583,
+      "lag2_tw_return": 1.48910850654205,
+      "diff_pp": 5.929536564339166,
+      "index_tr_return": 0.8334488374812796
+    },
+    "2010": {
+      "lag1_tw_return": 0.08466464334934654,
+      "lag2_tw_return": 0.0911333580029301,
+      "diff_pp": 0.6468714653583563,
+      "index_tr_return": 0.13573640879259186
+    },
+    "2011": {
+      "lag1_tw_return": -0.20060102267268032,
+      "lag2_tw_return": -0.24667273847407412,
+      "diff_pp": -4.607171580139379,
+      "index_tr_return": -0.17978867524663522
+    },
+    "2012": {
+      "lag1_tw_return": 0.02410923646806129,
+      "lag2_tw_return": 0.0417149441981961,
+      "diff_pp": 1.7605707730134812,
+      "index_tr_return": 0.12941514359245954
+    },
+    "2013": {
+      "lag1_tw_return": 0.120053305436987,
+      "lag2_tw_return": 0.12703492006705197,
+      "diff_pp": 0.698161463006497,
+      "index_tr_return": 0.1514117933454182
+    },
+    "2014": {
+      "lag1_tw_return": 0.16521204135705125,
+      "lag2_tw_return": 0.15807009875824263,
+      "diff_pp": -0.7141942598808626,
+      "index_tr_return": 0.11389778555007468
+    },
+    "2015": {
+      "lag1_tw_return": -0.039626059052903284,
+      "lag2_tw_return": -0.029182378893147343,
+      "diff_pp": 1.0443680159755941,
+      "index_tr_return": -0.06871172137393722
+    },
+    "2016": {
+      "lag1_tw_return": 0.1593394454359105,
+      "lag2_tw_return": 0.12941817722400595,
+      "diff_pp": -2.992126821190455,
+      "index_tr_return": 0.1558977133163466
+    },
+    "2017": {
+      "lag1_tw_return": 0.2877926072674786,
+      "lag2_tw_return": 0.2877926072674788,
+      "diff_pp": 2.220446049250313e-14,
+      "index_tr_return": 0.19523381283175012
+    },
+    "2018": {
+      "lag1_tw_return": -0.07270150692245914,
+      "lag2_tw_return": -0.08204480663053537,
+      "diff_pp": -0.9343299708076236,
+      "index_tr_return": -0.04827047258668271
+    },
+    "2019": {
+      "lag1_tw_return": 0.35581704865360475,
+      "lag2_tw_return": 0.32475888798380304,
+      "diff_pp": -3.1058160669801715,
+      "index_tr_return": 0.2891927477232177
+    },
+    "2020": {
+      "lag1_tw_return": 0.26337247776526396,
+      "lag2_tw_return": 0.2553724466327576,
+      "diff_pp": -0.8000031132506358,
+      "index_tr_return": 0.2712154097551742
+    },
+    "2021": {
+      "lag1_tw_return": 0.398002364402271,
+      "lag2_tw_return": 0.41566958022523504,
+      "diff_pp": 1.7667215822964044,
+      "index_tr_return": 0.2706308699724618
+    },
+    "2022": {
+      "lag1_tw_return": -0.12060164314083577,
+      "lag2_tw_return": -0.10853955290360406,
+      "diff_pp": 1.2062090237231704,
+      "index_tr_return": -0.18677243391875764
+    },
+    "2023": {
+      "lag1_tw_return": 0.38889114064368635,
+      "lag2_tw_return": 0.3596722586069463,
+      "diff_pp": -2.9218882036740057,
+      "index_tr_return": 0.3148274172473877
+    },
+    "2024": {
+      "lag1_tw_return": 0.38166608665331947,
+      "lag2_tw_return": 0.37750785479984605,
+      "diff_pp": -0.41582318534734153,
+      "index_tr_return": 0.31733046592756087
+    },
+    "2025": {
+      "lag1_tw_return": 0.3049013891067045,
+      "lag2_tw_return": 0.31089131328214514,
+      "diff_pp": 0.5989924175440642,
+      "index_tr_return": 0.29473080588402656
+    },
+    "2026": {
+      "lag1_tw_return": 0.6055221288854182,
+      "lag2_tw_return": 0.6448052365296504,
+      "diff_pp": 3.928310764423215,
+      "index_tr_return": 0.29364937749199704
+    }
+  },
+  "switch_attribution": {
+    "n_switches": 55,
+    "sum_approx_contrib": 0.024112740683823297,
+    "top_by_abs": [
+      {
+        "signal_date": "2011-08-03",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2011-08-04",
+        "exec_lag2_date": "2011-08-05",
+        "extra_day_tr_return": -0.055638174512256056,
+        "approx_contrib": -0.055638174512256056
+      },
+      {
+        "signal_date": "2008-03-06",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2008-03-07",
+        "exec_lag2_date": "2008-03-10",
+        "extra_day_tr_return": -0.02698648548141669,
+        "approx_contrib": 0.02698648548141669
+      },
+      {
+        "signal_date": "2007-12-17",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2007-12-18",
+        "exec_lag2_date": "2007-12-19",
+        "extra_day_tr_return": 0.026647169718628794,
+        "approx_contrib": 0.026647169718628794
+      },
+      {
+        "signal_date": "2026-11-06",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2026-11-09",
+        "exec_lag2_date": "2026-11-10",
+        "extra_day_tr_return": 0.02520809437556104,
+        "approx_contrib": 0.02520809437556104
+      },
+      {
+        "signal_date": "2009-02-10",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2009-02-11",
+        "exec_lag2_date": "2009-02-12",
+        "extra_day_tr_return": -0.023934004151012767,
+        "approx_contrib": 0.023934004151012767
+      },
+      {
+        "signal_date": "2020-01-31",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2020-02-03",
+        "exec_lag2_date": "2020-02-04",
+        "extra_day_tr_return": 0.017701894152259312,
+        "approx_contrib": 0.017701894152259312
+      },
+      {
+        "signal_date": "2008-06-20",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2008-06-23",
+        "exec_lag2_date": "2008-06-24",
+        "extra_day_tr_return": -0.017357037472242598,
+        "approx_contrib": -0.017357037472242598
+      },
+      {
+        "signal_date": "2016-01-05",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2016-01-06",
+        "exec_lag2_date": "2016-01-07",
+        "extra_day_tr_return": -0.017311485778664926,
+        "approx_contrib": -0.017311485778664926
+      },
+      {
+        "signal_date": "2024-09-23",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2024-09-24",
+        "exec_lag2_date": "2024-09-25",
+        "extra_day_tr_return": 0.014721228233395944,
+        "approx_contrib": -0.014721228233395944
+      },
+      {
+        "signal_date": "2022-02-24",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2022-02-25",
+        "exec_lag2_date": "2022-03-01",
+        "extra_day_tr_return": 0.01393985220906857,
+        "approx_contrib": 0.01393985220906857
+      }
+    ],
+    "all": [
+      {
+        "signal_date": "2006-03-08",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2006-03-09",
+        "exec_lag2_date": "2006-03-10",
+        "extra_day_tr_return": 0.000813985934796202,
+        "approx_contrib": 0.000813985934796202
+      },
+      {
+        "signal_date": "2006-04-06",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2006-04-07",
+        "exec_lag2_date": "2006-04-10",
+        "extra_day_tr_return": -2.6846686927095575e-05,
+        "approx_contrib": 2.6846686927095575e-05
+      },
+      {
+        "signal_date": "2006-06-08",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2006-06-09",
+        "exec_lag2_date": "2006-06-12",
+        "extra_day_tr_return": -0.00010364009683772046,
+        "approx_contrib": -0.00010364009683772046
+      },
+      {
+        "signal_date": "2006-09-04",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2006-09-05",
+        "exec_lag2_date": "2006-09-06",
+        "extra_day_tr_return": -0.006715570070611521,
+        "approx_contrib": 0.006715570070611521
+      },
+      {
+        "signal_date": "2007-03-06",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2007-03-07",
+        "exec_lag2_date": "2007-03-08",
+        "extra_day_tr_return": 0.012571109130249392,
+        "approx_contrib": 0.012571109130249392
+      },
+      {
+        "signal_date": "2007-04-04",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2007-04-09",
+        "exec_lag2_date": "2007-04-10",
+        "extra_day_tr_return": -0.0008738481458531178,
+        "approx_contrib": 0.0008738481458531178
+      },
+      {
+        "signal_date": "2007-12-17",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2007-12-18",
+        "exec_lag2_date": "2007-12-19",
+        "extra_day_tr_return": 0.026647169718628794,
+        "approx_contrib": 0.026647169718628794
+      },
+      {
+        "signal_date": "2008-03-06",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2008-03-07",
+        "exec_lag2_date": "2008-03-10",
+        "extra_day_tr_return": -0.02698648548141669,
+        "approx_contrib": 0.02698648548141669
+      },
+      {
+        "signal_date": "2008-06-20",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2008-06-23",
+        "exec_lag2_date": "2008-06-24",
+        "extra_day_tr_return": -0.017357037472242598,
+        "approx_contrib": -0.017357037472242598
+      },
+      {
+        "signal_date": "2009-02-10",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2009-02-11",
+        "exec_lag2_date": "2009-02-12",
+        "extra_day_tr_return": -0.023934004151012767,
+        "approx_contrib": 0.023934004151012767
+      },
+      {
+        "signal_date": "2010-02-02",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2010-02-03",
+        "exec_lag2_date": "2010-02-04",
+        "extra_day_tr_return": -0.0007870404799088515,
+        "approx_contrib": -0.0007870404799088515
+      },
+      {
+        "signal_date": "2010-04-26",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2010-04-27",
+        "exec_lag2_date": "2010-04-28",
+        "extra_day_tr_return": -0.007964989645417697,
+        "approx_contrib": 0.007964989645417697
+      },
+      {
+        "signal_date": "2010-05-05",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2010-05-06",
+        "exec_lag2_date": "2010-05-07",
+        "extra_day_tr_return": -0.0016323096513009006,
+        "approx_contrib": -0.0016323096513009006
+      },
+      {
+        "signal_date": "2010-07-08",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2010-07-09",
+        "exec_lag2_date": "2010-07-12",
+        "extra_day_tr_return": -0.0003861541067439189,
+        "approx_contrib": 0.0003861541067439189
+      },
+      {
+        "signal_date": "2011-02-11",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2011-02-14",
+        "exec_lag2_date": "2011-02-15",
+        "extra_day_tr_return": 0.004197637995075887,
+        "approx_contrib": 0.004197637995075887
+      },
+      {
+        "signal_date": "2011-06-01",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2011-06-02",
+        "exec_lag2_date": "2011-06-03",
+        "extra_day_tr_return": 0.0061320237853264015,
+        "approx_contrib": -0.0061320237853264015
+      },
+      {
+        "signal_date": "2011-06-16",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2011-06-17",
+        "exec_lag2_date": "2011-06-20",
+        "extra_day_tr_return": -0.01220680334663915,
+        "approx_contrib": -0.01220680334663915
+      },
+      {
+        "signal_date": "2011-07-27",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2011-07-28",
+        "exec_lag2_date": "2011-07-29",
+        "extra_day_tr_return": -0.012891284474072284,
+        "approx_contrib": 0.012891284474072284
+      },
+      {
+        "signal_date": "2011-08-03",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2011-08-04",
+        "exec_lag2_date": "2011-08-05",
+        "extra_day_tr_return": -0.055638174512256056,
+        "approx_contrib": -0.055638174512256056
+      },
+      {
+        "signal_date": "2012-02-02",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2012-02-03",
+        "exec_lag2_date": "2012-02-06",
+        "extra_day_tr_return": 0.0016924011471033396,
+        "approx_contrib": -0.0016924011471033396
+      },
+      {
+        "signal_date": "2012-07-12",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2012-07-13",
+        "exec_lag2_date": "2012-07-16",
+        "extra_day_tr_return": -0.0007859871999231771,
+        "approx_contrib": -0.0007859871999231771
+      },
+      {
+        "signal_date": "2012-07-31",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2012-08-01",
+        "exec_lag2_date": "2012-08-03",
+        "extra_day_tr_return": -0.006275073684943955,
+        "approx_contrib": 0.006275073684943955
+      },
+      {
+        "signal_date": "2012-12-21",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2012-12-24",
+        "exec_lag2_date": "2012-12-25",
+        "extra_day_tr_return": 0.013410351389487207,
+        "approx_contrib": 0.013410351389487207
+      },
+      {
+        "signal_date": "2013-01-02",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2013-01-03",
+        "exec_lag2_date": "2013-01-04",
+        "extra_day_tr_return": -0.00393608026154002,
+        "approx_contrib": 0.00393608026154002
+      },
+      {
+        "signal_date": "2013-06-25",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2013-06-26",
+        "exec_lag2_date": "2013-06-27",
+        "extra_day_tr_return": 0.013127313651010608,
+        "approx_contrib": 0.013127313651010608
+      },
+      {
+        "signal_date": "2013-09-03",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2013-09-04",
+        "exec_lag2_date": "2013-09-05",
+        "extra_day_tr_return": 0.010623761413438793,
+        "approx_contrib": -0.010623761413438793
+      },
+      {
+        "signal_date": "2014-09-12",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2014-09-15",
+        "exec_lag2_date": "2014-09-16",
+        "extra_day_tr_return": -0.009119578657791338,
+        "approx_contrib": -0.009119578657791338
+      },
+      {
+        "signal_date": "2014-12-23",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2014-12-24",
+        "exec_lag2_date": "2014-12-25",
+        "extra_day_tr_return": -0.002990416084621028,
+        "approx_contrib": 0.002990416084621028
+      },
+      {
+        "signal_date": "2015-06-04",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2015-06-05",
+        "exec_lag2_date": "2015-06-08",
+        "extra_day_tr_return": 0.003045571793449442,
+        "approx_contrib": 0.003045571793449442
+      },
+      {
+        "signal_date": "2015-12-25",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2015-12-28",
+        "exec_lag2_date": "2015-12-29",
+        "extra_day_tr_return": -0.007725836354662952,
+        "approx_contrib": 0.007725836354662952
+      },
+      {
+        "signal_date": "2016-01-05",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2016-01-06",
+        "exec_lag2_date": "2016-01-07",
+        "extra_day_tr_return": -0.017311485778664926,
+        "approx_contrib": -0.017311485778664926
+      },
+      {
+        "signal_date": "2016-02-25",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2016-02-26",
+        "exec_lag2_date": "2016-03-01",
+        "extra_day_tr_return": 0.008860398218456966,
+        "approx_contrib": -0.008860398218456966
+      },
+      {
+        "signal_date": "2018-04-23",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2018-04-24",
+        "exec_lag2_date": "2018-04-25",
+        "extra_day_tr_return": -0.0018459477694980908,
+        "approx_contrib": -0.0018459477694980908
+      },
+      {
+        "signal_date": "2018-05-11",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2018-05-14",
+        "exec_lag2_date": "2018-05-15",
+        "extra_day_tr_return": -0.007090252168908351,
+        "approx_contrib": 0.007090252168908351
+      },
+      {
+        "signal_date": "2018-08-13",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2018-08-14",
+        "exec_lag2_date": "2018-08-15",
+        "extra_day_tr_return": -0.009726774706122154,
+        "approx_contrib": -0.009726774706122154
+      },
+      {
+        "signal_date": "2018-08-28",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2018-08-29",
+        "exec_lag2_date": "2018-08-30",
+        "extra_day_tr_return": -0.00020734821857526509,
+        "approx_contrib": 0.00020734821857526509
+      },
+      {
+        "signal_date": "2018-10-04",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2018-10-05",
+        "exec_lag2_date": "2018-10-08",
+        "extra_day_tr_return": -0.005817631768160414,
+        "approx_contrib": -0.005817631768160414
+      },
+      {
+        "signal_date": "2019-02-18",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2019-02-19",
+        "exec_lag2_date": "2019-02-20",
+        "extra_day_tr_return": 0.011839317864484,
+        "approx_contrib": -0.011839317864484
+      },
+      {
+        "signal_date": "2019-08-02",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2019-08-05",
+        "exec_lag2_date": "2019-08-06",
+        "extra_day_tr_return": -0.0022066360377328564,
+        "approx_contrib": -0.0022066360377328564
+      },
+      {
+        "signal_date": "2019-09-02",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2019-09-03",
+        "exec_lag2_date": "2019-09-04",
+        "extra_day_tr_return": 0.009409383677208227,
+        "approx_contrib": -0.009409383677208227
+      },
+      {
+        "signal_date": "2020-01-31",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2020-02-03",
+        "exec_lag2_date": "2020-02-04",
+        "extra_day_tr_return": 0.017701894152259312,
+        "approx_contrib": 0.017701894152259312
+      },
+      {
+        "signal_date": "2020-07-09",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2020-07-10",
+        "exec_lag2_date": "2020-07-13",
+        "extra_day_tr_return": 0.012578327763699049,
+        "approx_contrib": -0.012578327763699049
+      },
+      {
+        "signal_date": "2020-09-25",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2020-09-28",
+        "exec_lag2_date": "2020-09-29",
+        "extra_day_tr_return": 0.000403803243747225,
+        "approx_contrib": 0.000403803243747225
+      },
+      {
+        "signal_date": "2020-11-05",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2020-11-06",
+        "exec_lag2_date": "2020-11-09",
+        "extra_day_tr_return": 0.01186578265459537,
+        "approx_contrib": -0.01186578265459537
+      },
+      {
+        "signal_date": "2021-09-22",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2021-09-23",
+        "exec_lag2_date": "2021-09-24",
+        "extra_day_tr_return": 0.010711171780550588,
+        "approx_contrib": 0.010711171780550588
+      },
+      {
+        "signal_date": "2021-10-26",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2021-10-27",
+        "exec_lag2_date": "2021-10-28",
+        "extra_day_tr_return": -0.0019280218956587714,
+        "approx_contrib": 0.0019280218956587714
+      },
+      {
+        "signal_date": "2022-02-24",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2022-02-25",
+        "exec_lag2_date": "2022-03-01",
+        "extra_day_tr_return": 0.01393985220906857,
+        "approx_contrib": 0.01393985220906857
+      },
+      {
+        "signal_date": "2023-01-09",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2023-01-10",
+        "exec_lag2_date": "2023-01-11",
+        "extra_day_tr_return": -0.0034804118779860893,
+        "approx_contrib": 0.0034804118779860893
+      },
+      {
+        "signal_date": "2023-08-10",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2023-08-11",
+        "exec_lag2_date": "2023-08-14",
+        "extra_day_tr_return": -0.012503869797264922,
+        "approx_contrib": -0.012503869797264922
+      },
+      {
+        "signal_date": "2023-11-13",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2023-11-14",
+        "exec_lag2_date": "2023-11-15",
+        "extra_day_tr_return": 0.01259572971628975,
+        "approx_contrib": -0.01259572971628975
+      },
+      {
+        "signal_date": "2024-09-04",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2024-09-05",
+        "exec_lag2_date": "2024-09-06",
+        "extra_day_tr_return": 0.011686127473104158,
+        "approx_contrib": 0.011686127473104158
+      },
+      {
+        "signal_date": "2024-09-23",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2024-09-24",
+        "exec_lag2_date": "2024-09-25",
+        "extra_day_tr_return": 0.014721228233395944,
+        "approx_contrib": -0.014721228233395944
+      },
+      {
+        "signal_date": "2025-03-10",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2025-03-11",
+        "exec_lag2_date": "2025-03-12",
+        "extra_day_tr_return": 0.00939081707546463,
+        "approx_contrib": 0.00939081707546463
+      },
+      {
+        "signal_date": "2025-08-07",
+        "from_target": 0.5,
+        "to_target": 1.5,
+        "exec_lag1_date": "2025-08-08",
+        "exec_lag2_date": "2025-08-11",
+        "extra_day_tr_return": 0.004793510799240286,
+        "approx_contrib": -0.004793510799240286
+      },
+      {
+        "signal_date": "2026-11-06",
+        "from_target": 1.5,
+        "to_target": 0.5,
+        "exec_lag1_date": "2026-11-09",
+        "exec_lag2_date": "2026-11-10",
+        "extra_day_tr_return": 0.02520809437556104,
+        "approx_contrib": 0.02520809437556104
+      }
+    ]
+  },
+  "timing_checks": {
+    "switch_2026_11_06_leverage": {
+      "lag1": {
+        "2026-11-06": 1.466934421475858,
+        "2026-11-09": 0.500732017006086,
+        "2026-11-10": 0.50694361804183
+      },
+      "lag2": {
+        "2026-11-06": 1.466934421475858,
+        "2026-11-09": 1.47837543917557,
+        "2026-11-10": 0.500732017006086
+      }
+    },
+    "note": "每月投入：現金在每月第一個交易日入帳、當日收盤按當日已生效目標投資；生效目標已右移 lag 日，絕不用延遲日之後才知道的訊號，也不會在入帳日前投資。"
+  }
+}
