@@ -1,0 +1,50 @@
+{
+  "design": {
+    "train_years": 5,
+    "test_years": 2,
+    "step_years": 2,
+    "k_grid": [
+      1.5,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "atr_grid": [
+      10,
+      14,
+      20
+    ],
+    "slippage_bps": 5.0,
+    "monthly": 10000.0,
+    "selection_rule": "訓練段年化 IRR 最高者；與最高相差 0.5pp 以內者改選最大回撤較小者"
+  },
+  "n_windows": 8,
+  "test_irr_mean": 0.15421527627531967,
+  "test_irr_dca_mean": 0.12147355907906376,
+  "test_irr_fixed_k3_mean": 0.17215050446037006,
+  "test_irr_median": 0.054933596359742265,
+  "wins_vs_dca": 5,
+  "wins_vs_fixed_k3": 2,
+  "best_params_counts": {
+    "k=1.5,atr=14": 1,
+    "k=2.0,atr=10": 1,
+    "k=2.0,atr=20": 1,
+    "k=3.0,atr=10": 1,
+    "k=3.0,atr=14": 3,
+    "k=4.0,atr=14": 1
+  },
+  "most_common_params": {
+    "k": 3.0,
+    "atr_n": 14
+  },
+  "test_dd_mean": -0.14993024833240332,
+  "test_dd_worst": -0.27540775235749415,
+  "test_dd_dca_mean": -0.1566107698079431,
+  "limitations": [
+    "訓練窗口彼此重疊（步進 2 年 < 訓練 5 年），訓練段不是獨立樣本",
+    "測試窗口只有 8 個，勝負次數的統計力有限",
+    "00631L 在 2014 年以前是合成模擬，2011–2014 年測試段的槓桿部位當時買不到",
+    "測試段合計 IRR 以各窗口 IRR 平均計，非單一連續帳戶的複合報酬"
+  ],
+  "most_common_count": 3
+}

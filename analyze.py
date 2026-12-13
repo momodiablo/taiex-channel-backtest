@@ -104,6 +104,42 @@ def main():
               f"dca final={out['dca']['final']:,.0f} irr={out['dca']['irr_ann']*100:.1f}% | "
               f"fixed1.18 final={out['fixed118']['final']:,.0f} irr={out['fixed118']['irr_ann']*100:.1f}%")
 
+    # ---------------------------------------------------------- 滑價對照（2026-12-13 新增）
+    # 策略在滑價 0 / 5 / 10 bps 下的兩段表現。最大回撤分兩種口徑：
+    # (a) 每月投入帳戶口徑：run_simulation 的帳戶價值序列；
+    # (b) 時間加權口徑：整筆投入（initial_capital=1.0、monthly=0）的
+    #     帳戶價值序列最大回撤。滑價成本與手續費／稅分開統計。
+    slip_comp = {}
+    for name, ((sy, sm), (ey, em), nm) in periods.items():
+        si = idx_of(dates, sy, sm, first=True)
+        ei = idx_of(dates, ey, em, first=False)
+        slip_comp[name] = {}
+        for bps in (0, 5, 10):
+            vals, _levs, cost, slip = run_simulation(
+                dates, p1, p2, rc, tgt_eff, si, ei,
+                slippage_bps=bps, return_breakdown=True)
+            vals_tw, _, _, _ = run_simulation(
+                dates, p1, p2, rc, tgt_eff, si, ei, monthly=0.0,
+                initial_capital=1.0, slippage_bps=bps, return_breakdown=True)
+            slip_comp[name][f"{bps}bps"] = {
+                "irr_ann": float(window_irr(vals, si, ei, nm)),
+                "final": float(vals[-1]),
+                "maxdd_account": float(max_drawdown(vals)),
+                "maxdd_time_weighted": float(max_drawdown(vals_tw)),
+                "cost_fee_tax": float(cost),
+                "cost_slippage": float(slip),
+                "cost_total": float(cost + slip),
+            }
+            print(f"[滑價 {name} {bps}bps] irr="
+                  f"{slip_comp[name][f'{bps}bps']['irr_ann']*100:.2f}% "
+                  f"final={vals[-1]:,.0f} "
+                  f"dd_account={max_drawdown(vals)*100:.2f}% "
+                  f"dd_tw={max_drawdown(vals_tw)*100:.2f}% "
+                  f"slip_cost={slip:,.0f}")
+    results["slippage_comparison"] = slip_comp
+    with open(os.path.join(DATA, "slippage_comparison.json"), "w") as f:
+        json.dump(slip_comp, f, ensure_ascii=False, indent=2, default=float)
+
     # ---------------------------------------------------------- 連續帳戶（年度分析）
     si = idx_of(dates, 2006, 1, first=True)
     ei = len(dates) - 1

@@ -10,6 +10,9 @@
 - 每月第一個交易日投入 10,000 元，順便調回目標倍數。
 - 平時實際倍數偏離目標超過 0.1 才再平衡（收盤檢查，下一個交易日收盤執行）。
 - 成本：買賣手續費 0.1425%，賣出另加證交稅 0.1%。
+- 滑價（2026-12-13 新增，預設 5 bps＝0.05%，參考家豪 global-market-lab
+  引擎預設）：買進價＝收盤價×(1+滑價)，賣出價＝收盤價×(1−滑價)；
+  滑價成本與手續費／稅分開統計。slippage_bps=0 時與舊版一致。
 - 目標倍數 1.5 = 50% 0050 + 50% 00631L；0.5 = 50% 0050 + 50% 現金。
 """
 import os
@@ -102,51 +105,66 @@ def weights(t):
 
 # ------------------------------------------------------------------ 模擬器
 def run_simulation(dates, p1, p2, rc, target_eff, start_idx, end_idx,
-                   monthly=10000.0):
+                   monthly=10000.0, slippage_bps=5.0, initial_capital=0.0,
+                   return_breakdown=False):
     """target_eff: 每日收盤後生效的目標倍數（已是「前一日訊號」的陣列）。
-    回傳每日帳戶價值、每日實際倍數、總交易成本。"""
+    回傳每日帳戶價值、每日實際倍數、總交易成本（手續費＋稅）。
+    slippage_bps: 滑價（基點），買進價＝收盤×(1+滑價)，賣出價＝收盤×(1−滑價)。
+    initial_capital: 窗口起始已投入本金（預設 0，每月投入模式）；設為 1.0 且
+      monthly=0 時即為整筆投入（時間加權）口徑，用來算時間加權最大回撤。
+    return_breakdown=True 時多回傳總滑價成本（第 4 個值）。"""
     n = end_idx - start_idx + 1
     dates = dates[start_idx:end_idx + 1]
     p1 = p1[start_idx:end_idx + 1]
     p2 = p2[start_idx:end_idx + 1]
     tgt = target_eff[start_idx:end_idx + 1]
+    s = float(slippage_bps) / 10000.0  # 滑價比率
     # 月份的第一個交易日
     months = pd.DatetimeIndex(dates).to_period("M")
     first_of_month = np.concatenate([[True], months[1:] != months[:-1]])
 
     u1 = 0.0
     u2 = 0.0
-    cash = 0.0
+    cash = float(initial_capital)
     values = np.zeros(n)
     levs = np.zeros(n)
-    total_cost = 0.0
+    total_cost = 0.0      # 手續費＋證交稅
+    total_slippage = 0.0  # 滑價成本（與手續費／稅分開統計）
     pending = False  # 明日收盤需再平衡
 
     def rebalance(tot, w1, w2):
-        nonlocal u1, u2, cash, total_cost
+        nonlocal u1, u2, cash, total_cost, total_slippage
         v1 = u1 * p1[i]
         v2 = u2 * p2[i]
         d1 = w1 * tot - v1
         d2 = w2 * tot - v2
-        # 先賣
+        # 先賣：以收盤價計的賣出金額 sell_val，實際成交價為收盤×(1−s)；
+        # 滑價＝sell_val×s，手續費／稅按實際成交金額計。
         for d, is2 in ((d1, False), (d2, True)):
             if d < 0:
                 sell_val = -d
-                net = sell_val * (1 - COMM - TAX)
-                total_cost += sell_val * (COMM + TAX)
+                gross = sell_val * (1 - s)
+                fee_tax = gross * (COMM + TAX)
+                net = gross - fee_tax
+                total_slippage += sell_val * s
+                total_cost += fee_tax
                 if is2:
                     u2 -= sell_val / p2[i]
                 else:
                     u1 -= sell_val / p1[i]
                 cash += net
-        # 後買（現金不足時按比例買滿）
+        # 後買：以收盤價計的買入金額 d，實際成交價為收盤×(1+s)；
+        # 現金成本＝d×(1+s)×(1+COMM)，滑價＝d×s。
         for d, is2 in ((d1, False), (d2, True)):
             if d > 0:
-                cost = d * (1 + COMM)
+                gross = d * (1 + s)
+                cost = gross * (1 + COMM)
                 if cost > cash:
-                    d = cash / (1 + COMM)
+                    d = cash / ((1 + s) * (1 + COMM))
+                    gross = d * (1 + s)
                     cost = cash
-                total_cost += d * COMM
+                total_slippage += d * s
+                total_cost += gross * COMM
                 if is2:
                     u2 += d / p2[i]
                 else:
@@ -184,6 +202,8 @@ def run_simulation(dates, p1, p2, rc, target_eff, start_idx, end_idx,
                 pending = True
             elif abs(levs[i] - t) > 0.1:
                 pending = True
+    if return_breakdown:
+        return values, levs, total_cost, total_slippage
     return values, levs, total_cost
 
 

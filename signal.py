@@ -25,7 +25,9 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, "data")
 
 
-def compute_signal(k=3.0, atr_n=14, initial_direction="up"):
+def compute_signal(k=3.0, atr_n=14, initial_direction="up", write=True):
+    """write=False 時只回傳結果、不寫 data/signal.csv 與 data/switches.csv
+    （供 walkforward.py 快取各參數組合的訊號，避免覆寫預設 k=3 的檔案）。"""
     df = pd.read_csv(os.path.join(DATA, "twii_ohlc.csv"), parse_dates=["date"])
     df = df.dropna(subset=["close"]).sort_values("date").reset_index(drop=True)
     close = df["close"].to_numpy(dtype=float)
@@ -142,15 +144,23 @@ def compute_signal(k=3.0, atr_n=14, initial_direction="up"):
     out["s_move"] = s_move
     out["state"] = state
     out["target"] = target
-    out.to_csv(os.path.join(DATA, "signal.csv"), index=False)
+    if write:
+        out.to_csv(os.path.join(DATA, "signal.csv"), index=False)
 
-    # 切換事件（目標倍數變動的收盤日）
+        # 切換事件（目標倍數變動的收盤日）
+        sw = out.dropna(subset=["target"]).copy()
+        sw["prev_target"] = sw["target"].shift(1)
+        events = sw[sw["target"] != sw["prev_target"]][
+            ["date", "close", "target", "state", "upper", "lower", "S"]
+        ]
+        events.to_csv(os.path.join(DATA, "switches.csv"), index=False)
+        return out, events
+    # 不寫檔時仍回傳同格式的切換事件（不落盤）
     sw = out.dropna(subset=["target"]).copy()
     sw["prev_target"] = sw["target"].shift(1)
     events = sw[sw["target"] != sw["prev_target"]][
         ["date", "close", "target", "state", "upper", "lower", "S"]
     ]
-    events.to_csv(os.path.join(DATA, "switches.csv"), index=False)
     return out, events
 
 

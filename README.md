@@ -17,10 +17,12 @@
 | --- | --- |
 | `fetch_data.py` | 抓取原始資料到 `data/`（見下方資料來源） |
 | `signal.py` | 依規則算出每日 ATR、通道、S、目標倍數與切換事件，輸出 `data/signal.csv`、`data/switches.csv` |
-| `backtest.py` | 回測主程式：通道策略 vs 定期定額（每月投入 1 萬） |
-| `analyze.py` | 彙整回測統計：年化報酬、期末價值、滾動十年、最大回撤、最差年度 |
+| `backtest.py` | 回測主程式：通道策略 vs 定期定額（每月投入 1 萬）；`run_simulation` 支援 `slippage_bps`（預設 5 bps，買進價＝收盤×(1+滑價)、賣出價＝收盤×(1−滑價)，滑價與手續費／稅分開統計）、`initial_capital`（整筆投入口徑） |
+| `analyze.py` | 彙整回測統計：年化報酬、期末價值、滾動十年、最大回撤、最差年度，以及滑價對照（0／5／10 bps，輸出 `data/slippage_comparison.json`） |
+| `walkforward.py` | Walk-forward 驗證：訓練 5 年、測試 2 年、步進 2 年，k ∈ [1.5, 2, 3, 4] × ATR ∈ [10, 14, 20] 共 12 組，訓練段挑參、測試段原封不動驗證，輸出 `data/walkforward.csv`、`data/walkforward_summary.json` |
+| `signal_lock.py` | 每天收盤後鎖定當日訊號到 `data/signal_locks.csv`（冪等、新鮮度檢查、回填標示），並對已鎖定滿 20 個交易日的紀錄做診斷性評分 |
 | `track_check.py` | 比對合成部位與實際 0050／00631L 股價的追蹤誤差，輸出 `data/tracking_check.json` |
-| `REPORT.md` | 獨立驗證報告：逐項核對、方法、風險 |
+| `REPORT.md` | 獨立驗證報告：逐項核對、方法、風險；第 8 節為 2026-12-13 的滑價、walk-forward、訊號鎖定更新 |
 
 ## 使用方式
 
@@ -29,17 +31,22 @@ pip install numpy pandas requests
 python3 fetch_data.py   # 抓資料（約 2005-01 至最新收盤）
 python3 signal.py       # 算訊號，印出最近切換與指定日期狀態
 python3 backtest.py     # 跑回測
-python3 analyze.py      # 印統計結果
+python3 analyze.py      # 印統計結果（含滑價對照）
+python3 walkforward.py  # walk-forward 驗證（約 2 秒）
+python3 signal_lock.py  # 鎖定最近一個已完成交易日的訊號
+python3 signal_lock.py --backfill  # 回填全部歷史鎖定（來源標為 backfill）
 ```
 
 注意：各程式以自己所在目錄為準找 `data/`，clone 到任何位置都能直接跑，不用改路徑。
+
+滑價說明：`run_simulation` 的 `slippage_bps` 預設為 5（0.05%）。設為 0 時結果與舊版一致。`analyze.py` 會同時跑 0／5／10 bps 對照，見 `data/slippage_comparison.json` 與 REPORT.md 第 8 節。
 
 ## 資料來源與限制
 
 - 加權指數每日 OHLC：Yahoo Finance `^TWII`（證交所公開 JSON 介面不提供大盤 OHLC，故以 Yahoo 的 OHLC 為替代；收盤價會再與證交所 FMTQIK 交叉驗證）。
 - 含股利的報酬指數：證交所 MI_INDEX「發行量加權股價報酬指數」，2009-01-02 起。2005–2008 年報酬指數以價格指數日報酬 × 每年固定股利加成還原，並以年底報酬指數值校準。
 - 00631L 於 2014 年才上市，2014 年以前的槓桿部位為合成模擬（日報酬 = 2×報酬指數日報酬 − 現金利率 − 1.16% 費用），非實際可交易價格。
-- 成本假設：手續費 0.1425%，ETF 賣出另加證交稅 0.1%，1 倍 ETF 管理費每年 0.2%，現金年息 1%。
+- 成本假設：手續費 0.1425%，ETF 賣出另加證交稅 0.1%，1 倍 ETF 管理費每年 0.2%，現金年息 1%，滑價預設 5 bps（買進價＝收盤×(1+滑價)、賣出價＝收盤×(1−滑價)）。
 - 訊號只用前一天收盤以前的資料，下一個交易日收盤成交。
 
 ## 免責聲明
