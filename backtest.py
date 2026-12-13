@@ -103,22 +103,50 @@ def weights(t):
     raise ValueError(f"unknown target {t}")
 
 
+def atr_linked_slippage(atr, coeff, base_bps=0.0):
+    """ATR 連動滑價陣列（2026-12-13 壓力測試用，見 REPORT.md 第 9 節）。
+
+    slip(E) = base_bps/10000 + coeff × ATR(E-1)。
+    關鍵：用執行前一日收盤已知的 ATR(E-1)，絕不用執行日當天 ATR(E)，
+    ATR(E) 含當日開高低收，執行前並不可得。ATR 前 13 天為 NaN，以
+    首個有效 ATR 補齊（只影響 2005 年）。
+    coeff 校準例：2006–2026 ATR 平均 0.013752 時，coeff=0.03636 使
+    平均滑價約 5 bps、0.07272 約 10 bps、0.14544 約 20 bps。
+    回傳與 atr 等長的每日滑價比率陣列，可直接傳給 run_simulation
+    的 slippage_arr 參數。
+    """
+    atr = np.asarray(atr, dtype=float)
+    finite = np.isfinite(atr)
+    first_valid = float(atr[finite][0]) if finite.any() else 0.01
+    atr_filled = np.where(finite, atr, first_valid)
+    atr_prev = np.concatenate([[atr_filled[0]], atr_filled[:-1]])
+    return float(base_bps) / 10000.0 + float(coeff) * atr_prev
+
+
 # ------------------------------------------------------------------ 模擬器
 def run_simulation(dates, p1, p2, rc, target_eff, start_idx, end_idx,
                    monthly=10000.0, slippage_bps=5.0, initial_capital=0.0,
-                   return_breakdown=False):
+                   return_breakdown=False, slippage_arr=None, trade_log=None):
     """target_eff: 每日收盤後生效的目標倍數（已是「前一日訊號」的陣列）。
     回傳每日帳戶價值、每日實際倍數、總交易成本（手續費＋稅）。
     slippage_bps: 滑價（基點），買進價＝收盤×(1+滑價)，賣出價＝收盤×(1−滑價)。
     initial_capital: 窗口起始已投入本金（預設 0，每月投入模式）；設為 1.0 且
       monthly=0 時即為整筆投入（時間加權）口徑，用來算時間加權最大回撤。
-    return_breakdown=True 時多回傳總滑價成本（第 4 個值）。"""
+    return_breakdown=True 時多回傳總滑價成本（第 4 個值）。
+    slippage_arr: 變體參數（新增，不影響預設行為）。若給定，為與 dates 等長的
+      每日滑價比率陣列，當日再平衡改用該日滑價，忽略 slippage_bps。
+    trade_log: 變體參數（新增）。若給定為 list，每次再平衡 append 一筆
+      {"i": 窗口內索引, "slip": 當日滑價比率, "notional": 交易名目金額}。"""
     n = end_idx - start_idx + 1
     dates = dates[start_idx:end_idx + 1]
     p1 = p1[start_idx:end_idx + 1]
     p2 = p2[start_idx:end_idx + 1]
     tgt = target_eff[start_idx:end_idx + 1]
     s = float(slippage_bps) / 10000.0  # 滑價比率
+    if slippage_arr is not None:
+        slip = np.asarray(slippage_arr, dtype=float)[start_idx:end_idx + 1]
+    else:
+        slip = None
     # 月份的第一個交易日
     months = pd.DatetimeIndex(dates).to_period("M")
     first_of_month = np.concatenate([[True], months[1:] != months[:-1]])
@@ -134,6 +162,8 @@ def run_simulation(dates, p1, p2, rc, target_eff, start_idx, end_idx,
 
     def rebalance(tot, w1, w2):
         nonlocal u1, u2, cash, total_cost, total_slippage
+        s_i = float(slip[i]) if slip is not None else s  # 當日滑價比率
+        notional = 0.0
         v1 = u1 * p1[i]
         v2 = u2 * p2[i]
         d1 = w1 * tot - v1
@@ -143,11 +173,12 @@ def run_simulation(dates, p1, p2, rc, target_eff, start_idx, end_idx,
         for d, is2 in ((d1, False), (d2, True)):
             if d < 0:
                 sell_val = -d
-                gross = sell_val * (1 - s)
+                gross = sell_val * (1 - s_i)
                 fee_tax = gross * (COMM + TAX)
                 net = gross - fee_tax
-                total_slippage += sell_val * s
+                total_slippage += sell_val * s_i
                 total_cost += fee_tax
+                notional += sell_val
                 if is2:
                     u2 -= sell_val / p2[i]
                 else:
@@ -157,19 +188,22 @@ def run_simulation(dates, p1, p2, rc, target_eff, start_idx, end_idx,
         # 現金成本＝d×(1+s)×(1+COMM)，滑價＝d×s。
         for d, is2 in ((d1, False), (d2, True)):
             if d > 0:
-                gross = d * (1 + s)
+                gross = d * (1 + s_i)
                 cost = gross * (1 + COMM)
                 if cost > cash:
-                    d = cash / ((1 + s) * (1 + COMM))
-                    gross = d * (1 + s)
+                    d = cash / ((1 + s_i) * (1 + COMM))
+                    gross = d * (1 + s_i)
                     cost = cash
-                total_slippage += d * s
+                total_slippage += d * s_i
                 total_cost += gross * COMM
+                notional += d
                 if is2:
                     u2 += d / p2[i]
                 else:
                     u1 += d / p1[i]
                 cash -= cost
+        if trade_log is not None:
+            trade_log.append({"i": i, "slip": s_i, "notional": notional})
 
     for i in range(n):
         if i > 0:
@@ -234,13 +268,18 @@ def max_drawdown(values):
     return dd.min()
 
 
-def load_all():
+def load_all(exec_lag=1):
+    """exec_lag: 訊號判定後延遲幾個交易日成交（預設 1，即 T+1 收盤成交；
+    設為 2 即 T+2 收盤成交的壓力測試）。"""
     tr_df = pd.read_csv(os.path.join(DATA, "tr_index.csv"), parse_dates=["date"])
     sig = pd.read_csv(os.path.join(DATA, "signal.csv"), parse_dates=["date"])
     assert (tr_df["date"] == sig["date"]).all()
     p1, p2, rc, r_tr = build_price_series(tr_df)
     dates = tr_df["date"].to_numpy()
-    # 生效目標：訊號以收盤判定，下一個交易日收盤成交 → 目標陣列右移一日
+    # 生效目標：訊號以收盤判定，延遲 exec_lag 個交易日收盤成交 → 目標陣列右移
     tgt_raw = sig["target"].to_numpy(dtype=float)
-    tgt_eff = np.concatenate([[tgt_raw[0]], tgt_raw[:-1]])
+    if exec_lag <= 0:
+        tgt_eff = tgt_raw.copy()
+    else:
+        tgt_eff = np.concatenate([np.full(exec_lag, tgt_raw[0]), tgt_raw[:-exec_lag]])
     return tr_df, sig, dates, p1, p2, rc, tgt_eff
